@@ -1,6 +1,6 @@
 # TeamHealthRadar
 
-> Engineering team health scoring — DORA metrics, SPACE framework signals, and AI-synthesized insights.
+> Engineering team health scoring from DORA metrics and SPACE signals measured in GitHub.
 
 ![CI](https://github.com/brianpelow/TeamHealthRadar/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)
@@ -8,40 +8,51 @@
 
 ## Overview
 
-`TeamHealthRadar` is a FastAPI service that continuously scores engineering
-team health by combining DORA delivery metrics, SPACE framework signals, and
-AI-synthesized narratives. It gives engineering leaders a weekly, data-driven
-view of team performance without relying on subjective pulse surveys alone.
-
-Built for engineering leaders in regulated financial services and manufacturing
-where team performance data feeds into capacity planning, audit evidence, and
-executive reporting.
+`TeamHealthRadar` is a FastAPI service that scores engineering team health
+from DORA delivery metrics and SPACE signals measured in GitHub. Every number
+it reports is computed from GitHub API responses. Anything GitHub cannot
+measure is reported as not measured, excluded from the score, and listed in
+the response, so the score never rests on a default value.
 
 ## API endpoints
 
 | Endpoint | Description |
 |----------|-------------|
 | `GET /health` | Service health check |
-| `GET /teams` | List all tracked teams |
-| `GET /teams/{team}/score` | Current health score for a team |
-| `GET /teams/{team}/metrics` | DORA + SPACE metrics breakdown |
-| `GET /teams/{team}/narrative` | AI-synthesized weekly health narrative |
+| `GET /teams` | List configured teams |
+| `GET /teams/{team}/score` | Health score, with `source`, `measured` and `unmeasured` |
+| `GET /teams/{team}/metrics` | DORA and SPACE breakdown, with notes on each source |
+| `GET /teams/{team}/narrative` | Weekly narrative written around the measured numbers |
 | `GET /benchmarks` | DORA elite/high/medium/low band definitions |
 
-## Metrics tracked
+If GitHub cannot be reached or a repo is not found, the API returns 502 with
+the reason. It does not substitute sample data.
 
-### DORA
-- Deployment frequency
-- Lead time for changes
-- Change failure rate
-- Mean time to restore
+## What is measured
 
-### SPACE
-- Satisfaction signals (PR review sentiment)
-- Performance (throughput, quality)
-- Activity (commits, reviews, deployments)
-- Communication (PR turnaround, comment density)
-- Efficiency (cycle time, WIP limits)
+| Metric | How it is measured | Status |
+|--------|--------------------|--------|
+| Deployment frequency | PRs merged to the default branch per day | Proxy: no deployment source |
+| Lead time for changes | First commit on a PR to its merge | Proxy for commit to deploy |
+| Change failure rate | Needs a deployment or incident source | Not measured |
+| Mean time to restore | Needs an incident source | Not measured |
+| PR throughput | PRs merged in the window | Measured |
+| Review turnaround | PR opened to first review by someone other than the author | Measured |
+| Unreviewed PRs | Merged PRs with no review from anyone but the author | Measured |
+| Commit frequency | Commits on the default branch per active author per day | Measured |
+| Cycle time | PR opened to merged | Measured |
+| Work in progress | Open PRs at collection time | Measured |
+| Satisfaction | Needs a developer survey | Not measured |
+
+Scores average only the measured components. With no measured components the
+score is null and the band is `unmeasured`.
+
+## Sample data
+
+Without a `GITHUB_TOKEN`, the API serves fixed sample values so it can be
+explored. Every sample response carries `"source": "sample"` and a note
+saying the values are illustrative. The nightly workflow publishes
+`docs/mock-scores.json` from the same sample data, labeled the same way.
 
 ## Quick start
 
@@ -49,21 +60,20 @@ executive reporting.
 pip install git+https://github.com/brianpelow/TeamHealthRadar
 
 export GITHUB_TOKEN=your_token
-export JIRA_URL=https://your-org.atlassian.net
-export JIRA_TOKEN=your_token
-
 team-health-radar
 # API available at http://localhost:8000
 ```
+
+Teams and their repos are configured in `src/teamhealth/api/main.py`. The
+included teams point at placeholder repos; replace them with your own.
 
 ## Configuration
 
 | Variable | Description | Required |
 |----------|-------------|----------|
-| `GITHUB_TOKEN` | GitHub API token | No |
-| `JIRA_URL` | JIRA instance URL | No |
-| `JIRA_TOKEN` | JIRA API token | No |
-| `ANTHROPIC_API_KEY` | For AI narratives | No |
+| `GITHUB_TOKEN` | GitHub API token. Without it, the API serves labeled sample data. | No |
+| `OPENROUTER_API_KEY` | For model-written narratives. Without it, a template is used. | No |
+| `RADAR_INDUSTRY` | Industry context for narratives (default `fintech`) | No |
 
 ## Contributing
 
@@ -71,4 +81,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-Apache 2.0 — see [LICENSE](LICENSE).
+Apache 2.0. See [LICENSE](LICENSE).

@@ -40,7 +40,7 @@ def test_dora_mttr_band_elite() -> None:
 
 def test_team_score_defaults() -> None:
     score = TeamScore(team="test-team")
-    assert score.score == 0
+    assert score.score is None
     assert score.band == "medium"
     assert score.trend == "stable"
 

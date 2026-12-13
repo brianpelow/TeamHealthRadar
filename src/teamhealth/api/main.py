@@ -5,17 +5,17 @@ from __future__ import annotations
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from teamhealth.collectors.github import GitHubCollector
+from teamhealth.collectors.github import CollectorError, GitHubCollector
 from teamhealth.core.benchmarks import get_all_bands
 from teamhealth.core.config import RadarConfig
 from teamhealth.core.narrator import generate_narrative
 from teamhealth.core.scorer import compute_team_score
-from teamhealth.models.metrics import TeamConfig, TeamScore
+from teamhealth.models.metrics import DoraMetrics, SpaceMetrics, TeamConfig, TeamScore
 
 app = FastAPI(
     title="TeamHealthRadar",
     description="Engineering team health scoring for regulated industries",
-    version="0.1.0",
+    version="0.2.0",
 )
 
 config = RadarConfig.from_env()
@@ -50,7 +50,7 @@ class HealthResponse(BaseModel):
 
 @app.get("/health", response_model=HealthResponse)
 def health_check() -> HealthResponse:
-    return HealthResponse(status="ok", version="0.1.0", industry=config.industry)
+    return HealthResponse(status="ok", version="0.2.0", industry=config.industry)
 
 
 @app.get("/teams")
@@ -63,15 +63,23 @@ def list_teams() -> dict:
     }
 
 
+def _collect(team_config: TeamConfig) -> tuple[DoraMetrics, SpaceMetrics]:
+    collector = GitHubCollector(token=config.github_token)
+    try:
+        dora = collector.collect_dora(team_config.github_repos, config.lookback_days)
+        space = collector.collect_space(team_config.github_repos, config.lookback_days)
+    except CollectorError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    return dora, space
+
+
 @app.get("/teams/{team}/score")
 def get_team_score(team: str) -> TeamScore:
     team_config = next((t for t in MOCK_TEAMS if t.name == team), None)
     if not team_config:
         raise HTTPException(status_code=404, detail=f"Team not found: {team}")
 
-    collector = GitHubCollector(token=config.github_token)
-    dora = collector.collect_dora(team_config.github_repos, config.lookback_days)
-    space = collector.collect_space(team_config.github_repos, config.lookback_days)
+    dora, space = _collect(team_config)
     return compute_team_score(team, dora, space, config.lookback_days)
 
 
@@ -81,9 +89,7 @@ def get_team_metrics(team: str) -> dict:
     if not team_config:
         raise HTTPException(status_code=404, detail=f"Team not found: {team}")
 
-    collector = GitHubCollector(token=config.github_token)
-    dora = collector.collect_dora(team_config.github_repos, config.lookback_days)
-    space = collector.collect_space(team_config.github_repos, config.lookback_days)
+    dora, space = _collect(team_config)
 
     return {
         "team": team,
@@ -105,13 +111,17 @@ def get_team_narrative(team: str) -> dict:
     if not team_config:
         raise HTTPException(status_code=404, detail=f"Team not found: {team}")
 
-    collector = GitHubCollector(token=config.github_token)
-    dora = collector.collect_dora(team_config.github_repos, config.lookback_days)
-    space = collector.collect_space(team_config.github_repos, config.lookback_days)
+    dora, space = _collect(team_config)
     score = compute_team_score(team, dora, space, config.lookback_days)
     narrative = generate_narrative(score, industry=config.industry)
 
-    return {"team": team, "score": score.score, "band": score.band, "narrative": narrative}
+    return {
+        "team": team,
+        "score": score.score,
+        "band": score.band,
+        "source": score.source,
+        "narrative": narrative,
+    }
 
 
 @app.get("/benchmarks")
