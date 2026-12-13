@@ -15,6 +15,7 @@ REPO_ROOT = Path(__file__).parent.parent
 def update_benchmark_snapshot() -> None:
     """Write current DORA benchmark definitions to docs."""
     from teamhealth.core.benchmarks import get_all_bands
+
     bands = get_all_bands()
     snapshot = {
         "generated_at": datetime.utcnow().isoformat(),
@@ -30,25 +31,33 @@ def update_benchmark_snapshot() -> None:
 
 def compute_mock_scores() -> None:
     """Compute health scores for mock teams and save to docs."""
-    from teamhealth.core.scorer import compute_team_score
     from teamhealth.collectors.github import _mock_dora, _mock_space
+    from teamhealth.core.scorer import compute_team_score
+
     teams = ["payments-team", "platform-team", "trading-team"]
     scores = []
     for team in teams:
         score = compute_team_score(team, _mock_dora(), _mock_space())
-        scores.append({
-            "team": team,
-            "score": score.score,
-            "band": score.band,
-            "dora_score": score.dora_score,
-            "space_score": score.space_score,
-        })
+        scores.append(
+            {
+                "team": team,
+                "score": score.score,
+                "band": score.band,
+                "dora_score": score.dora_score,
+                "space_score": score.space_score,
+            }
+        )
     out = REPO_ROOT / "docs" / "mock-scores.json"
-    out.write_text(json.dumps({
-        "generated_at": datetime.utcnow().isoformat(),
-        "date": date.today().isoformat(),
-        "scores": scores,
-    }, indent=2))
+    out.write_text(
+        json.dumps(
+            {
+                "generated_at": datetime.utcnow().isoformat(),
+                "date": date.today().isoformat(),
+                "scores": scores,
+            },
+            indent=2,
+        )
+    )
     print(f"[agent] Updated mock scores -> {out}")
 
 
@@ -59,7 +68,9 @@ def refresh_changelog() -> None:
     today = date.today().isoformat()
     content = changelog.read_text()
     if today not in content:
-        content = content.replace("## [Unreleased]", f"## [Unreleased]\n\n_Last checked: {today}_", 1)
+        content = content.replace(
+            "## [Unreleased]", f"## [Unreleased]\n\n_Last checked: {today}_", 1
+        )
         changelog.write_text(content)
     print("[agent] Refreshed CHANGELOG timestamp")
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+
 from pydantic import BaseModel, Field
 
 
@@ -19,7 +20,7 @@ class RadarConfig(BaseModel):
     port: int = Field(8000, description="API server port")
 
     @classmethod
-    def from_env(cls) -> "RadarConfig":
+    def from_env(cls) -> RadarConfig:
         return cls(
             github_token=os.environ.get("GITHUB_TOKEN", ""),
             jira_url=os.environ.get("JIRA_URL", ""),

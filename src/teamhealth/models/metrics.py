@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pydantic import BaseModel, Field
-from typing import Optional
 
 
 class DoraMetrics(BaseModel):
@@ -11,16 +10,18 @@ class DoraMetrics(BaseModel):
 
     deployment_frequency: float = Field(0.0, description="Deployments per day")
     lead_time_hours: float = Field(0.0, description="Lead time for changes in hours")
-    change_failure_rate: float = Field(0.0, description="Percentage of deployments causing failures")
+    change_failure_rate: float = Field(
+        0.0, description="Percentage of deployments causing failures"
+    )
     mttr_hours: float = Field(0.0, description="Mean time to restore in hours")
 
     @property
     def deployment_band(self) -> str:
         if self.deployment_frequency >= 1.0:
             return "elite"
-        elif self.deployment_frequency >= 1/7:
+        elif self.deployment_frequency >= 1 / 7:
             return "high"
-        elif self.deployment_frequency >= 1/30:
+        elif self.deployment_frequency >= 1 / 30:
             return "medium"
         return "low"
 
@@ -58,7 +59,9 @@ class DoraMetrics(BaseModel):
 class SpaceMetrics(BaseModel):
     """SPACE framework signals."""
 
-    satisfaction_score: float = Field(0.0, description="0-100 satisfaction signal from PR sentiment")
+    satisfaction_score: float = Field(
+        0.0, description="0-100 satisfaction signal from PR sentiment"
+    )
     pr_throughput: int = Field(0, description="PRs merged in period")
     review_turnaround_hours: float = Field(0.0, description="Avg hours to first PR review")
     commit_frequency: float = Field(0.0, description="Commits per engineer per day")
@@ -78,7 +81,7 @@ class TeamScore(BaseModel):
     period_days: int = Field(30)
     dora: DoraMetrics = Field(default_factory=DoraMetrics)
     space: SpaceMetrics = Field(default_factory=SpaceMetrics)
-    narrative: Optional[str] = None
+    narrative: str | None = None
 
 
 class TeamConfig(BaseModel):

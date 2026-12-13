@@ -1,7 +1,7 @@
 """Tests for TeamHealthRadar FastAPI endpoints."""
 
-import pytest
 from fastapi.testclient import TestClient
+
 from teamhealth.api.main import app
 
 client = TestClient(app)

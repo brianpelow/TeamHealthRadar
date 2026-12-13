@@ -1,6 +1,6 @@
 """Tests for DORA benchmarks."""
 
-from teamhealth.core.benchmarks import get_band, get_all_bands
+from teamhealth.core.benchmarks import get_all_bands, get_band
 
 
 def test_get_all_bands_returns_four() -> None:

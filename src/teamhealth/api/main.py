@@ -5,12 +5,12 @@ from __future__ import annotations
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from teamhealth.core.config import RadarConfig
-from teamhealth.core.scorer import compute_team_score
-from teamhealth.core.narrator import generate_narrative
+from teamhealth.collectors.github import GitHubCollector
 from teamhealth.core.benchmarks import get_all_bands
-from teamhealth.collectors.github import GitHubCollector, _mock_dora, _mock_space
-from teamhealth.models.metrics import TeamScore, TeamConfig
+from teamhealth.core.config import RadarConfig
+from teamhealth.core.narrator import generate_narrative
+from teamhealth.core.scorer import compute_team_score
+from teamhealth.models.metrics import TeamConfig, TeamScore
 
 app = FastAPI(
     title="TeamHealthRadar",
@@ -21,9 +21,24 @@ app = FastAPI(
 config = RadarConfig.from_env()
 
 MOCK_TEAMS: list[TeamConfig] = [
-    TeamConfig(name="payments-team", github_repos=["org/payments-service"], jira_project="PAY", industry="fintech"),
-    TeamConfig(name="platform-team", github_repos=["org/platform-infra"], jira_project="PLAT", industry="fintech"),
-    TeamConfig(name="trading-team", github_repos=["org/trading-engine"], jira_project="TRADE", industry="fintech"),
+    TeamConfig(
+        name="payments-team",
+        github_repos=["org/payments-service"],
+        jira_project="PAY",
+        industry="fintech",
+    ),
+    TeamConfig(
+        name="platform-team",
+        github_repos=["org/platform-infra"],
+        jira_project="PLAT",
+        industry="fintech",
+    ),
+    TeamConfig(
+        name="trading-team",
+        github_repos=["org/trading-engine"],
+        jira_project="TRADE",
+        industry="fintech",
+    ),
 ]
 
 
@@ -110,6 +125,7 @@ def get_benchmarks() -> dict:
 
 def run() -> None:
     import uvicorn
+
     uvicorn.run("teamhealth.api.main:app", host=config.host, port=config.port, reload=False)
 
 

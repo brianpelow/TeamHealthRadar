@@ -1,7 +1,7 @@
 """Tests for the health scoring engine."""
 
-from teamhealth.core.scorer import score_dora, score_space, compute_team_score
 from teamhealth.collectors.github import _mock_dora, _mock_space
+from teamhealth.core.scorer import compute_team_score, score_dora, score_space
 from teamhealth.models.metrics import DoraMetrics, SpaceMetrics
 
 
@@ -40,8 +40,15 @@ def test_compute_team_score_returns_score() -> None:
 
 
 def test_compute_team_score_elite_band() -> None:
-    dora = DoraMetrics(deployment_frequency=2.0, lead_time_hours=0.5, change_failure_rate=2.0, mttr_hours=0.5)
-    space = SpaceMetrics(satisfaction_score=95.0, pr_throughput=100, review_turnaround_hours=2.0, cycle_time_hours=8.0)
+    dora = DoraMetrics(
+        deployment_frequency=2.0, lead_time_hours=0.5, change_failure_rate=2.0, mttr_hours=0.5
+    )
+    space = SpaceMetrics(
+        satisfaction_score=95.0,
+        pr_throughput=100,
+        review_turnaround_hours=2.0,
+        cycle_time_hours=8.0,
+    )
     score = compute_team_score("elite-team", dora, space)
     assert score.band == "elite"
     assert score.score >= 85
