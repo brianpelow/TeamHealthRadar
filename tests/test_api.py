@@ -1,10 +1,36 @@
 """Tests for TeamHealthRadar FastAPI endpoints."""
 
+import pytest
 from fastapi.testclient import TestClient
 
+from teamhealth.api import main
 from teamhealth.api.main import app
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def no_github_token(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Run the API on the labeled sample path regardless of the test environment."""
+    monkeypatch.setattr(main.config, "github_token", "")
+
+
+def test_sample_data_is_labeled() -> None:
+    data = client.get("/teams/payments-team/score").json()
+    assert data["source"] == "sample"
+
+
+def test_github_failure_returns_502(monkeypatch: pytest.MonkeyPatch) -> None:
+    from teamhealth.collectors.github import CollectorError, GitHubCollector
+
+    def boom(self, repos, lookback_days=30):
+        raise CollectorError("GitHub returned 404 for /repos/org/payments-service")
+
+    monkeypatch.setattr(main.config, "github_token", "t")
+    monkeypatch.setattr(GitHubCollector, "collect_dora", boom)
+    response = client.get("/teams/payments-team/score")
+    assert response.status_code == 502
+    assert "404" in response.json()["detail"]
 
 
 def test_health_endpoint() -> None:
@@ -12,7 +38,7 @@ def test_health_endpoint() -> None:
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "ok"
-    assert data["version"] == "0.1.0"
+    assert data["version"] == "0.2.0"
 
 
 def test_list_teams_endpoint() -> None:

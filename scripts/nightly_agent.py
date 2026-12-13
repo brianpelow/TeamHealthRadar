@@ -53,6 +53,8 @@ def compute_mock_scores() -> None:
             {
                 "generated_at": datetime.utcnow().isoformat(),
                 "date": date.today().isoformat(),
+                "source": "sample",
+                "note": "Sample data for illustration. These teams and figures are not measured.",
                 "scores": scores,
             },
             indent=2,
@@ -61,23 +63,8 @@ def compute_mock_scores() -> None:
     print(f"[agent] Updated mock scores -> {out}")
 
 
-def refresh_changelog() -> None:
-    changelog = REPO_ROOT / "CHANGELOG.md"
-    if not changelog.exists():
-        return
-    today = date.today().isoformat()
-    content = changelog.read_text()
-    if today not in content:
-        content = content.replace(
-            "## [Unreleased]", f"## [Unreleased]\n\n_Last checked: {today}_", 1
-        )
-        changelog.write_text(content)
-    print("[agent] Refreshed CHANGELOG timestamp")
-
-
 if __name__ == "__main__":
     print(f"[agent] Starting nightly agent - {date.today().isoformat()}")
     update_benchmark_snapshot()
     compute_mock_scores()
-    refresh_changelog()
     print("[agent] Done.")
