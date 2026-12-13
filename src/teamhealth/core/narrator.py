@@ -45,7 +45,7 @@ Write a 3-paragraph executive summary that:
 Be specific, data-driven, and actionable. Avoid generic platitudes."""
 
         message = client.chat.completions.create(
-            model="meta-llama/llama-3.1-8b-instruct:free",
+            model="openrouter/free",
             max_tokens=500,
             messages=[{"role": "user", "content": prompt}],
         )

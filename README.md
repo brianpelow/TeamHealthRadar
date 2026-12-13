@@ -46,7 +46,7 @@ executive reporting.
 ## Quick start
 
 ```bash
-pip install TeamHealthRadar
+pip install git+https://github.com/brianpelow/TeamHealthRadar
 
 export GITHUB_TOKEN=your_token
 export JIRA_URL=https://your-org.atlassian.net
