@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
@@ -31,7 +31,7 @@ class GitHubCollector:
             return _mock_dora()
 
         try:
-            since = (datetime.now(timezone.utc) - timedelta(days=lookback_days)).isoformat()
+            since = (datetime.now(UTC) - timedelta(days=lookback_days)).isoformat()
             total_prs = 0
             total_lead_time_hours = 0.0
             failed_deploys = 0
@@ -63,9 +63,8 @@ class GitHubCollector:
             return _mock_space()
 
         try:
-            since = (datetime.now(timezone.utc) - timedelta(days=lookback_days)).isoformat()
+            since = (datetime.now(UTC) - timedelta(days=lookback_days)).isoformat()
             total_prs = 0
-            total_review_hours = 0.0
             total_cycle_hours = 0.0
             total_commits = 0
 

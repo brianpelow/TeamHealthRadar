@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+
 from teamhealth.models.metrics import TeamScore
 
 
@@ -14,6 +15,7 @@ def generate_narrative(score: TeamScore, industry: str = "fintech") -> str:
 
     try:
         from openai import OpenAI
+
         client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
 
         prompt = f"""You are an engineering director writing a weekly team health summary for a {industry} engineering team.
@@ -63,7 +65,7 @@ def _fallback_narrative(score: TeamScore, industry: str) -> str:
         "low": "needs attention",
     }.get(score.band, "moderate")
 
-    return f"""## {score.team} â€” Weekly Health Summary
+    return f"""## {score.team} - Weekly Health Summary
 
 **Overall status**: {status.title()} ({score.score}/100)
 

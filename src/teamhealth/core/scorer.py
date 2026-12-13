@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from teamhealth.models.metrics import DoraMetrics, SpaceMetrics, TeamScore
 
-
 BAND_SCORES = {"elite": 100, "high": 75, "medium": 50, "low": 25}
 
 

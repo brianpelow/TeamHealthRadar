@@ -1,6 +1,6 @@
 """Tests for metric models."""
 
-from teamhealth.models.metrics import DoraMetrics, SpaceMetrics, TeamScore, TeamConfig
+from teamhealth.models.metrics import DoraMetrics, TeamConfig, TeamScore
 
 
 def test_dora_deployment_band_elite() -> None:
