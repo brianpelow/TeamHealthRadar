@@ -67,6 +67,10 @@ team-health-radar
 Teams and their repos are configured in `src/teamhealth/api/main.py`. The
 included teams point at placeholder repos; replace them with your own.
 
+## A note on DORA
+
+DORA now defines five delivery metrics. This tool reports deployment frequency (by a merge proxy) and change lead time, has fields for change fail rate and failed deployment recovery time (named `mttr` in the API), and does not yet report deployment rework rate. The elite, high, medium and low bands are adapted from DORA's 2023 report. DORA's current advice is to compare a team with its own history, not with other teams.
+
 ## Configuration
 
 | Variable | Description | Required |

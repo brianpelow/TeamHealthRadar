@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -7,9 +7,10 @@ name = "TeamHealthRadar"
 version = "0.2.0"
 description = "Engineering team health scoring: DORA metrics, SPACE framework signals, and AI-synthesized insights"
 readme = "README.md"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.12"
-authors = [{ name = "Brian Pelow", email = "brianpelow@github" }]
+authors = [{ name = "Brian Pelow" }]
 keywords = ["dora", "metrics", "team-health", "platform-engineering", "fintech", "devops"]
 dependencies = [
     "fastapi>=0.111.0",
@@ -17,9 +18,6 @@ dependencies = [
     "httpx>=0.27.0",
     "pydantic>=2.7.0",
     "openai>=1.30.0",
-    "pyyaml>=6.0.1",
-    "rich>=13.7.0",
-    "python-dateutil>=2.9.0",
 ]
 
 [project.scripts]

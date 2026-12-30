@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## 2026-12-30
+
+### Fixed
+- The text for several bands did not match the thresholds that selected them.
+
+### Changed
+- Notes that DORA now uses five metrics and has renamed time to restore.
+
+### Added
+- First architecture decision record: a band says what its threshold says.
+- Security policy.
+
+### Security
+- GitHub Actions are pinned to commit hashes, and workflows run with read-only tokens unless a job needs more.
+- The dependency lock file is committed, checked in CI and refreshed.
+
 ## [0.2.0] - 2026-12-13
 
 ### Fixed

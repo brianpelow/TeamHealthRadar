@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
@@ -18,9 +18,9 @@ def update_benchmark_snapshot() -> None:
 
     bands = get_all_bands()
     snapshot = {
-        "generated_at": datetime.utcnow().isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "date": date.today().isoformat(),
-        "source": "DORA State of DevOps Report",
+        "source": "Adapted from DORA 2023 performance bands",
         "bands": [b.model_dump() for b in bands],
     }
     out = REPO_ROOT / "docs" / "benchmark-snapshot.json"
@@ -51,7 +51,7 @@ def compute_mock_scores() -> None:
     out.write_text(
         json.dumps(
             {
-                "generated_at": datetime.utcnow().isoformat(),
+                "generated_at": datetime.now(UTC).isoformat(),
                 "date": date.today().isoformat(),
                 "source": "sample",
                 "note": "Sample data for illustration. These teams and figures are not measured.",
