@@ -128,7 +128,7 @@ def get_team_narrative(team: str) -> dict:
 def get_benchmarks() -> dict:
     bands = get_all_bands()
     return {
-        "source": "DORA State of DevOps Report",
+        "source": "Adapted from DORA 2023 performance bands",
         "bands": [b.model_dump() for b in bands],
     }
 

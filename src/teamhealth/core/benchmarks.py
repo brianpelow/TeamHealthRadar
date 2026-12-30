@@ -1,4 +1,9 @@
-"""DORA benchmark band definitions."""
+"""Performance bands used by this tool.
+
+The text matches the thresholds in models/metrics.py. They are adapted from the
+four bands in DORA's 2023 report. DORA has since moved to five metrics and away
+from fixed bands, and advises comparing a team with its own history.
+"""
 
 from __future__ import annotations
 
@@ -19,33 +24,33 @@ class BandDefinition(BaseModel):
 DORA_BANDS: list[BandDefinition] = [
     BandDefinition(
         name="elite",
-        deployment_frequency="On-demand (multiple per day)",
-        lead_time="Less than 1 hour",
+        deployment_frequency="At least once per day",
+        lead_time="1 hour or less",
         change_failure_rate="0-5%",
-        mttr="Less than 1 hour",
+        mttr="1 hour or less",
         description="Top performers. Continuous delivery with high automation and confidence.",
     ),
     BandDefinition(
         name="high",
-        deployment_frequency="Between once per day and once per week",
-        lead_time="Between 1 day and 1 week",
+        deployment_frequency="At least once per week",
+        lead_time="1 day or less",
         change_failure_rate="5-10%",
-        mttr="Less than 1 day",
+        mttr="1 day or less",
         description="Strong performers with mature delivery practices.",
     ),
     BandDefinition(
         name="medium",
-        deployment_frequency="Between once per week and once per month",
-        lead_time="Between 1 week and 1 month",
+        deployment_frequency="At least once per month",
+        lead_time="1 week or less",
         change_failure_rate="10-15%",
-        mttr="Between 1 day and 1 week",
+        mttr="1 week or less",
         description="Developing teams with room to improve automation and deployment practices.",
     ),
     BandDefinition(
         name="low",
         deployment_frequency="Less than once per month",
-        lead_time="More than 6 months",
-        change_failure_rate="46-60%",
+        lead_time="More than 1 week",
+        change_failure_rate="Above 15%",
         mttr="More than 1 week",
         description="Early-stage delivery maturity. Significant investment needed.",
     ),

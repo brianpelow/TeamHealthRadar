@@ -1,3 +1,5 @@
-# Architecture Decision Records
+# Architecture decision records
 
-This directory contains ADRs for TeamHealthRadar.
+| Record | Decision |
+|--------|----------|
+| [0001](./0001-a-band-says-what-its-threshold-says.md) | A band says what its threshold says |

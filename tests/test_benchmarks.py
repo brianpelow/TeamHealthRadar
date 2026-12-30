@@ -17,7 +17,7 @@ def test_band_names() -> None:
 def test_get_band_elite() -> None:
     band = get_band("elite")
     assert band is not None
-    assert "multiple per day" in band.deployment_frequency
+    assert "once per day" in band.deployment_frequency
 
 
 def test_get_band_unknown() -> None:
