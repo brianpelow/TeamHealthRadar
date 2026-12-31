@@ -1,37 +1,37 @@
 {
-  "generated_at": "2026-12-30T09:04:08.279183",
-  "date": "2026-12-30",
-  "source": "DORA State of DevOps Report",
+  "generated_at": "2026-12-31T09:02:18.727100+00:00",
+  "date": "2026-12-31",
+  "source": "Adapted from DORA 2023 performance bands",
   "bands": [
     {
       "name": "elite",
-      "deployment_frequency": "On-demand (multiple per day)",
-      "lead_time": "Less than 1 hour",
+      "deployment_frequency": "At least once per day",
+      "lead_time": "1 hour or less",
       "change_failure_rate": "0-5%",
-      "mttr": "Less than 1 hour",
+      "mttr": "1 hour or less",
       "description": "Top performers. Continuous delivery with high automation and confidence."
     },
     {
       "name": "high",
-      "deployment_frequency": "Between once per day and once per week",
-      "lead_time": "Between 1 day and 1 week",
+      "deployment_frequency": "At least once per week",
+      "lead_time": "1 day or less",
       "change_failure_rate": "5-10%",
-      "mttr": "Less than 1 day",
+      "mttr": "1 day or less",
       "description": "Strong performers with mature delivery practices."
     },
     {
       "name": "medium",
-      "deployment_frequency": "Between once per week and once per month",
-      "lead_time": "Between 1 week and 1 month",
+      "deployment_frequency": "At least once per month",
+      "lead_time": "1 week or less",
       "change_failure_rate": "10-15%",
-      "mttr": "Between 1 day and 1 week",
+      "mttr": "1 week or less",
       "description": "Developing teams with room to improve automation and deployment practices."
     },
     {
       "name": "low",
       "deployment_frequency": "Less than once per month",
-      "lead_time": "More than 6 months",
-      "change_failure_rate": "46-60%",
+      "lead_time": "More than 1 week",
+      "change_failure_rate": "Above 15%",
       "mttr": "More than 1 week",
       "description": "Early-stage delivery maturity. Significant investment needed."
     }
